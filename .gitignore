@@ -1,0 +1,6 @@
+.env
+placa/config.py
+*.db
+__pycache__/
+relatorio*.csv
+relatorio*.html
