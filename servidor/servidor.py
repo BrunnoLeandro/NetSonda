@@ -32,7 +32,7 @@ import banco
 
 
 def carregar_env():
-    """Le um .env simples da raiz do projeto, sem sobrescrever o ambiente."""
+    """Lê um .env simples da raiz do projeto, sem sobrescrever o ambiente."""
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     caminho = os.path.join(raiz, ".env")
     if os.path.exists(caminho):
@@ -303,7 +303,7 @@ class ManipuladorHTTP(BaseHTTPRequestHandler):
             return self.responder_json({"erro": "JSON inválido"}, 400)
 
         if rota.path == "/api/comandos":
-            # O bot pede aqui; o servidor entrega a placa pela conexão TCP.
+            # O bot pede aqui; o servidor entrega à placa pela conexão TCP.
             sonda = str(dados.get("sonda", ""))
             comando = str(dados.get("comando", ""))
             argumentos = dados.get("args", {})
@@ -328,7 +328,6 @@ class ManipuladorHTTP(BaseHTTPRequestHandler):
             )
             return self.responder_json({"ok": True})
         return self.responder_json({"erro": "rota não encontrada"}, 404)
-
 
 
 def main():

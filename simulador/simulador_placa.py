@@ -72,7 +72,7 @@ def enviar(objeto):
 
 
 def conectar(opcoes):
-    """Conecta no servidor e manda o 'ola' com o token, igual a placa."""
+    """Conecta no servidor e manda o 'ola' com o token, igual à placa."""
     global sock
     sock = socket.create_connection((opcoes["servidor"], opcoes["porta"]), timeout=10)
     enviar({"mensagem": "ola", "sonda": opcoes["sonda"], "token": opcoes["token"]})
@@ -100,7 +100,7 @@ def ouvir_comandos(arquivo):
             testar_agora.set()
         elif comando == "intervalo":
             intervalo = max(2, int(args.get("segundos", 30)))
-            detalhe = f"intervalo agora e {intervalo} s"
+            detalhe = f"intervalo agora é {intervalo} s"
         elif comando == "alvo_add":
             novo = {
                 "nome": args["nome"], "tipo": args.get("tipo", "tcp"),
@@ -147,7 +147,7 @@ def rodar(opcoes):
                 testar_agora.wait(timeout=intervalo)
                 testar_agora.clear()
         except OSError as erro:
-            print(f"[sim] conexao caiu ({erro}); reconectando em {espera} s")
+            print(f"[sim] conexão caiu ({erro}); reconectando em {espera} s")
             time.sleep(espera)
             espera = min(espera * 2, 30)
 

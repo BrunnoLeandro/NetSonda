@@ -4,7 +4,7 @@ Tabelas exigidas pelo enunciado: sondas, alvos, medições e incidentes.
 Tabelas de apoio: eventos (alertas para o bot) e comandos (auditoria do bot).
 
 São funções soltas, do jeito que vimos na disciplina: uma conexão global
-e uma trava (Lock). A trava e importante porque o servidor TCP atende
+e uma trava (Lock). A trava é importante porque o servidor TCP atende
 várias sondas em threads diferentes: sem ela, duas medições simultâneas
 poderiam abrir dois incidentes para a mesma queda.
 """
@@ -236,7 +236,6 @@ def registrar_medicao(sonda_nome, medicao):
             evento = gravar_evento("retorno", sonda_nome, nome_alvo, texto, ts)
         return evento
 
-@staticmethod
 def duracao_legivel(segundos):
     if segundos < 60:
         return f"{segundos:.0f} s"

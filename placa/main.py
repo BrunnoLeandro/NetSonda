@@ -42,7 +42,7 @@ VERMELHO = (40, 0, 0)
 AMARELO = (40, 30, 0)
 APAGADO = (0, 0, 0)
 
-try:  # OLED e extra: se falhar, o resto continua funcionando
+try:  # OLED é extra: se falhar, o resto continua funcionando
     from ssd1306 import SSD1306_I2C
 
     oled = SSD1306_I2C(128, 64, I2C(1, sda=Pin(14), scl=Pin(15), freq=400000))

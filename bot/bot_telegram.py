@@ -1,7 +1,7 @@
 """Bot do Telegram do NetSonda.
 
 Regras do enunciado seguidas aqui:
-- o bot e apenas um cliente da API REST: nao fala com a placa nem com o banco;
+- o bot é apenas um cliente da API REST: não fala com a placa nem com o banco;
 - só chat_id autorizados (variável CHAT_IDS_AUTORIZADOS) podem usar;
   mensagens de outros são ignoradas e registradas;
 - todo comando fica gravado no banco (via API) com usuário e horário;
@@ -192,7 +192,7 @@ def tratar_comando(usuario, chat_id, texto):
             usuario, chat_id, args[1], "alvo_del", {"nome": args[2]}
         )
     return (
-        "Comandos: /status /histórico [alvo] /disponibilidade [dias] /sondas\n"
+        "Comandos: /status /historico [alvo] /disponibilidade [dias] /sondas\n"
         "Extras: /testar <sonda> /intervalo <sonda> <seg> /silenciar <sonda>\n"
         "/alvo add <sonda> <nome> <tcp|dns|http> <host> [porta]\n"
         "/alvo del <sonda> <nome>"
@@ -243,7 +243,7 @@ def main():
             texto = mensagem.get("text", "")
             if chat_id not in AUTORIZADOS:
                 # Ignora e registra, como pede o enunciado.
-                print(f"[bot] mensagem ignorada de chat nao autorizado {chat_id}")
+                print(f"[bot] mensagem ignorada de chat não autorizado {chat_id}")
                 registrar(usuario, chat_id, texto, autorizado=False)
                 continue
             registrar(usuario, chat_id, texto, autorizado=True)

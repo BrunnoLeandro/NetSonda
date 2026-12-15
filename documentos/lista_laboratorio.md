@@ -1,6 +1,6 @@
 # Lista do laboratório — testar a BitDogLab real
 
-A placa fica no laboratório, então o teste real acontece lá. Este roteiro
+A placa fica no laboratório, então o teste real acontece lá. Esta lista
 é para não perder tempo na aula: siga na ordem e marque cada item.
 
 ## Antes de sair de casa
@@ -26,7 +26,7 @@ A placa fica no laboratório, então o teste real acontece lá. Este roteiro
 4. **Suba o servidor e o serviço de teste** (dois terminais):
    - `python servidor/servidor.py`
    - `python -m http.server 8080`
-   - Se o Windows perguntar sobre o firewall, permita o Python na rede
+   - Se o Windows perguntar sobre o firewall (proteção de rede), permita o Python na rede
      privada — sem isso a placa não alcança as portas 8000/9000.
 5. **Confira o painel** em `http://IP-do-notebook:8000` (ainda sem alvos).
 6. **Envie os arquivos para a placa pelo Thonny:**
@@ -52,9 +52,9 @@ A placa fica no laboratório, então o teste real acontece lá. Este roteiro
 
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
-| `Wi-Fi: SEM CONEXAO` | Rede 5 GHz, senha errada ou portal de login | Confirmar rede 2,4 GHz e senha com o professor |
+| `Wi-Fi: SEM CONEXÃO` | Rede 5 GHz, senha errada ou portal de login | Confirmar rede 2,4 GHz e senha com o professor |
 | Conecta no Wi-Fi mas não no servidor | IP do servidor mudou (DHCP) ou firewall | Conferir o IP atual do notebook e rodar o configurador de novo; permitir o Python no firewall |
-| `token invalido` | Token da placa ≠ token do `.env` | Rodar `configurar_placa.py` de novo e reenviar o `config.py` |
+| `token inválido` | Token da placa ≠ token do `.env` | Rodar `configurar_placa.py` de novo e reenviar o `config.py` |
 | LEDs na ordem trocada/espelhada | Mapa da matriz diferente | Ajustar `MAPA_LEDS` no `config.py` (inverter cada linha) |
 | OLED apagado | Biblioteca/endereço I2C | O resto funciona sem OLED; conferir cabos e tentar de novo |
 | Alvo `gateway` sempre vermelho | Roteador não aceita TCP na porta 80 | Trocar o alvo por outro serviço do lab no configurador |

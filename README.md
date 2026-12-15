@@ -116,13 +116,13 @@ encerra a conexão.
 {"mensagem": "ola", "sonda": "lab1", "token": "segredo-da-placa"}
 {"mensagem": "medicao", "alvo": "web-lab", "tipo_alvo": "tcp",
  "host": "192.168.0.10", "porta": 8080, "ok": true,
- "latencia_ms": 12.3, "detalhe": "conexao ok"}
+ "latencia_ms": 12.3, "detalhe": "conexão ok"}
 {"mensagem": "medicao", "alvo": "dns-lab", "tipo_alvo": "dns",
  "host": "servidor.lab", "ok": false, "latencia_ms": null,
  "detalhe": "dns: [Errno 110] ETIMEDOUT"}
 {"mensagem": "ping"}
 {"mensagem": "comando_resultado", "comando": "intervalo", "ok": true,
- "detalhe": "intervalo agora e 10 s"}
+ "detalhe": "intervalo agora é 10 s"}
 ```
 
 **Servidor → placa**
@@ -135,7 +135,7 @@ encerra a conexão.
 {"mensagem": "comando", "comando": "intervalo", "args": {"segundos": 10}}
 {"mensagem": "comando", "comando": "alvo_add",
  "args": {"nome": "web2", "tipo": "tcp", "host": "10.28.0.10", "porta": 80}}
-{"mensagem": "erro", "detalhe": "token invalido"}
+{"mensagem": "erro", "detalhe": "token inválido"}
 ```
 
 ## API REST (HTTP 8000)
@@ -161,7 +161,7 @@ Tabelas do enunciado: `sondas`, `alvos`, `medicoes`, `incidentes`
 (início, fim e duração de cada queda). Apoio: `eventos` (alertas para o
 bot) e `comandos` (auditoria dos comandos do bot, com usuário e horário).
 Um incidente abre na transição ok → falha e fecha na transição falha → ok,
-em `servidor/banco.py::registrar_medicao`, sempre dentro de um lock para
+em `servidor/banco.py::registrar_medicao`, sempre dentro de uma trava (lock) para
 duas sondas simultâneas não abrirem incidentes duplicados.
 
 ## Requisitos e extras implementados
@@ -172,7 +172,7 @@ geral, buzzer na queda com botão A para silenciar, envio por TCP com
 reconexão automática, servidor TCP concorrente (thread por sonda),
 protocolo JSON documentado, SQLite com as 4 tabelas, API REST com as 3
 rotas, bot com alertas de queda/retorno + `/status` + `/historico`,
-relatório de 24 h em CSV/HTML pronto para cron, segredos fora do código
+relatório de 24 h em CSV/HTML pronto para o cron (agendador de tarefas), segredos fora do código
 (`.env`/`config.py` fora do Git) e token por placa.
 
 Extras feitos: comandos remotos pelo bot entregues pela conexão TCP —
@@ -204,7 +204,7 @@ simulador/simulador_placa.py  sonda simulada no PC (mesmo protocolo)
 bot/bot_telegram.py    bot (cliente da API REST, consulta periódica)
 ferramentas/configurar_placa.py assistente que gera config.py e .env no PC
 ferramentas/configurar_bot.py   assistente que configura o bot e o .env
-ferramentas/relatorio.py   relatório 24 h CSV/HTML (cron)
+ferramentas/relatorio.py   relatório 24 h CSV/HTML (para o cron, agendador)
 ferramentas/descoberta.py  descoberta de serviços no laboratório [extra]
 documentos/lista_laboratorio.md  lista para testar a placa no laboratório
 ```

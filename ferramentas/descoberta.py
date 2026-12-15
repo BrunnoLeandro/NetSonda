@@ -10,9 +10,9 @@ redes que a dupla controla. Nunca varra redes de terceiros.
 Exemplo: python ferramentas/descoberta.py 192.168.0.0/28
 """
 
-import sys
 import ipaddress
 import socket
+import sys
 
 PORTAS = {22: "ssh", 53: "dns", 80: "http", 443: "https", 8000: "web-alt", 8080: "web"}
 

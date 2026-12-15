@@ -1,14 +1,14 @@
 """Relatório de disponibilidade das últimas 24 h (CSV ou HTML).
 
-Cliente da API REST, como o bot e o painel. Pronto para o cron:
+Cliente da API REST, como o bot e o painel. Pronto para o cron (agendador de tarefas do Linux):
 
   # todo dia as 7h, gera o relatório em HTML
-  0 7 * * * cd /caminho/NetSonda && python3 ferramentas/relatório.py --html relatório.html
+  0 7 * * * cd /caminho/NetSonda && python3 ferramentas/relatorio.py --html relatorio.html
 
 Uso manual:
-  python ferramentas/relatório.py                 # CSV na tela
-  python ferramentas/relatório.py --csv rel.csv
-  python ferramentas/relatório.py --html rel.html
+  python ferramentas/relatorio.py                 # CSV na tela
+  python ferramentas/relatorio.py --csv rel.csv
+  python ferramentas/relatorio.py --html rel.html
 """
 
 import csv
@@ -26,9 +26,8 @@ def api_get(rota):
         return json.loads(resposta.read().decode())
 
 
-
 def ler_argumentos():
-    """Le as opções da linha de comando na mão, com sys.argv.
+    """Lê as opções da linha de comando na mão, com sys.argv.
 
     Opções: --csv ARQUIVO, --html ARQUIVO e --dias N (padrão 1).
     Sem opção, o relatório em CSV sai na tela.
@@ -43,7 +42,7 @@ def ler_argumentos():
             opcoes[opcao[2:]] = float(valor) if opcao == "--dias" else valor
             i += 2
         else:
-            print("Uso: python ferramentas/relatório.py [--csv ARQ] [--html ARQ] [--dias N]")
+            print("Uso: python ferramentas/relatorio.py [--csv ARQ] [--html ARQ] [--dias N]")
             raise SystemExit(1)
     return opcoes
 

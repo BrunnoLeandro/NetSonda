@@ -4,7 +4,7 @@ Pergunta Wi-Fi, IP do servidor e alvos no terminal e gera:
   - placa/config.py  (vai para a placa pelo Thonny; fora do Git)
   - .env             (token da sonda igual ao da placa; fora do Git)
 
-A senha do Wi-Fi e digitada com getpass (não aparece na tela) e nunca
+A senha do Wi-Fi é digitada com getpass (não aparece na tela) e nunca
 sai deste computador. Não mande senha nem token por chat/mensagem.
 
 Uso: python ferramentas/configurar_placa.py
@@ -21,7 +21,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def ip_local_sugerido():
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.connect(("8.8.8.8", 80))  # só escolhe a interface; nada e enviado
+        sock.connect(("8.8.8.8", 80))  # só escolhe a interface; nada é enviado
         ip = sock.getsockname()[0]
         sock.close()
         return ip
@@ -53,7 +53,7 @@ def main():
         {"nome": "gateway", "tipo": "tcp", "host": gateway, "porta": 80},
     ]
     linhas_alvos = ",\n    ".join(repr(alvo) for alvo in alvos)
-    config = f'''# Gerado por ferramentas/configurar_placa.py — NAO vai para o Git.
+    config = f'''# Gerado por ferramentas/configurar_placa.py — NÃO vai para o Git.
 WIFI_SSID = {ssid!r}
 WIFI_SENHA = {senha!r}
 
