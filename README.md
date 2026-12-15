@@ -16,19 +16,23 @@ expõe uma API REST e avisa o administrador pelo Telegram quando algo cai
 ## Arquitetura
 
 ```
- BitDogLab (lab1) ──TCP 9000──┐
-                              ├──► Servidor central (PC)
- Simulador  (sim1) ──TCP 9000─┘      ├─ servidor TCP concorrente (thread/sonda)
-                                     ├─ SQLite (sondas, alvos, medicoes, incidentes)
-                                     ├─ API REST + painel web (HTTP 8000)
-                                              ▲          ▲          ▲
-                                         Bot Telegram  Painel   Relatórios
-                                         (só REST)    (navegador) (cron)
+  Placa BitDogLab ──┐
+                    ├── TCP 9000 ──► Servidor central (PC)
+  Simulador ────────┘                   │
+                                        ├── guarda tudo no banco SQLite
+                                        └── API REST + painel (HTTP 8000)
+                                                  ▲            ▲
+                                            Bot do Telegram   Painel no
+                                            (só usa a API)    navegador
 ```
+
+Em palavras simples: a placa testa os serviços e manda os resultados
+para o servidor. O servidor guarda no banco e mostra no painel. O bot
+pergunta para a API e avisa no Telegram quando algo cai ou volta.
 
 Regras que a arquitetura segue:
 
-- A placa conversa **somente** com o servidor TCP. Bot, painel e scripts
+- A placa conversa **somente** com o servidor TCP. Bot, painel e ferramentas
   usam a API REST; nenhum deles acessa a placa nem o banco diretamente.
 - Quem abre a conexão é a placa, então ela funciona atrás de NAT.
 - O bot faz só conexões de saída (consulta periódica no Telegram), então funciona
@@ -173,7 +177,7 @@ relatório de 24 h em CSV/HTML pronto para cron, segredos fora do código
 
 Extras feitos: comandos remotos pelo bot entregues pela conexão TCP —
 `/alvo add|del`, `/intervalo`, `/testar`, `/silenciar` (0,5); display OLED
-com nome/latência do alvo selecionado pelo joystick (0,25); script de
+com nome/latência do alvo selecionado pelo joystick (0,25); programa de
 descoberta numa faixa de IPs do laboratório (0,25). Total de extras:
 cerca de 1,0 ponto.
 
@@ -183,7 +187,7 @@ cerca de 1,0 ponto.
   (placa), ambos fora do repositório (`.gitignore`).
 - Cada placa se identifica com token próprio na primeira mensagem; o
   servidor confere o token antes de aceitar as medições.
-- Testem apenas serviços do laboratório ou controlados pela dupla. O script
+- Testem apenas serviços do laboratório ou controlados pela dupla. O programa
   de descoberta só deve rodar na faixa de IPs do laboratório.
 - Histórico de commits dos dois integrantes: _[cada um commita a sua parte;
   não commitar pelo colega]_.
@@ -193,14 +197,14 @@ cerca de 1,0 ponto.
 ```
 servidor/servidor.py   TCP concorrente + API REST + painel
 servidor/banco.py      SQLite, incidentes, disponibilidade, eventos, comandos
-placa/main.py          firmware MicroPython da BitDogLab
+placa/main.py          programa da placa (MicroPython)
 placa/exemplo_configuracao.py modelo de configuração da placa (copiar p/ config.py)
-placa/ssd1306.py       driver mínimo do OLED
+placa/ssd1306.py       controlador do display OLED
 simulador/simulador_placa.py  sonda simulada no PC (mesmo protocolo)
 bot/bot_telegram.py    bot (cliente da API REST, consulta periódica)
 ferramentas/configurar_placa.py assistente que gera config.py e .env no PC
 ferramentas/configurar_bot.py   assistente que configura o bot e o .env
 ferramentas/relatorio.py   relatório 24 h CSV/HTML (cron)
 ferramentas/descoberta.py  descoberta de serviços no laboratório [extra]
-documentos/                  guia de estudo/arguição, roteiro de vídeo e lista do laboratório
+documentos/lista_laboratorio.md  lista para testar a placa no laboratório
 ```

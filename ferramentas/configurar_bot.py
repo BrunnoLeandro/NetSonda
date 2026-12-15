@@ -1,12 +1,12 @@
-"""Assistente de configuracao do bot do Telegram (roda no PC da dupla).
+"""Assistente de configuração do bot do Telegram (roda no PC da dupla).
 
 Antes de rodar, crie o bot no Telegram:
   1. Abra o @BotFather e envie /newbot
-  2. Escolha o nome (ex.: NetSonda IFRN) e o usuario (ex.: netsonda_ifrn_bot)
-  3. O BotFather devolve um token — copie, sem mandar para ninguem
+  2. Escolha o nome (ex.: NetSonda IFRN) e o usuário (ex.: netsonda_ifrn_bot)
+  3. O BotFather devolve um token — copie, sem mandar para ninguém
 
-Este script pede o token no terminal (sem aparecer na tela), confere se
-ele funciona, descobre o seu chat_id a partir de uma mensagem que voce
+Este programa pede o token no terminal (sem aparecer na tela), confere se
+ele funciona, descobre o seu chat_id a partir de uma mensagem que você
 manda para o bot e grava tudo no .env (fora do Git).
 
 Uso: python ferramentas/configurar_bot.py
@@ -33,11 +33,11 @@ def chamar_telegram(token, metodo, **parametros):
             return json.loads(resposta.read().decode())
     except urllib.error.HTTPError:
         # Token errado faz o Telegram responder erro; devolvemos um
-        # resultado "nao ok" para o script avisar sem mostrar traceback.
+        # resultado "não ok" para o programa avisar sem mostrar traceback.
         return {"ok": False}
     except urllib.error.URLError:
         raise SystemExit(
-            "Sem conexao com o Telegram. Confira a internet e rode de novo."
+            "Sem conexão com o Telegram. Confira a internet e rode de novo."
         )
 
 
@@ -58,8 +58,8 @@ def atualizar_env(valores):
 
 
 def main():
-    print("=== Configuracao do bot do Telegram (NetSonda) ===\n")
-    token = getpass.getpass("Cole o token do @BotFather (nao aparece na tela): ").strip()
+    print("=== Configuração do bot do Telegram (NetSonda) ===\n")
+    token = getpass.getpass("Cole o token do @BotFather (não aparece na tela): ").strip()
 
     eu = chamar_telegram(token, "getMe")
     if not eu.get("ok"):
@@ -88,14 +88,14 @@ def main():
     lista = list(chats.items())
     for numero, (chat_id, nome) in enumerate(lista, start=1):
         print(f"  {numero}. {nome} (chat_id {chat_id})")
-    escolha = input("Numero do seu chat [1]: ").strip() or "1"
+    escolha = input("Número do seu chat [1]: ").strip() or "1"
     if not escolha.isdigit() or not 1 <= int(escolha) <= len(lista):
-        raise SystemExit("Numero invalido. Rode de novo e escolha um da lista.")
+        raise SystemExit("Número inválido. Rode de novo e escolha um da lista.")
     meu_chat_id = lista[int(escolha) - 1][0]
 
     autorizados = [str(meu_chat_id)]
     extra = input(
-        "chat_id da Katerini para autorizar tambem (Enter para pular): "
+        "chat_id da Katerini para autorizar também (Enter para pular): "
     ).strip()
     if extra:
         autorizados.append(extra)
@@ -108,7 +108,7 @@ def main():
     )
     chamar_telegram(
         token, "sendMessage", chat_id=meu_chat_id,
-        text="✅ NetSonda conectado! Este chat esta autorizado a usar o bot.",
+        text="✅ NetSonda conectado! Este chat está autorizado a usar o bot.",
     )
     print("\nPronto! .env atualizado e mensagem de teste enviada.")
     print("Para ligar o bot (com o servidor central rodando):")

@@ -1,17 +1,17 @@
-"""Firmware da BitDogLab — NetSonda (MicroPython).
+"""Programa da BitDogLab (firmware, o código que roda na placa) — NetSonda (MicroPython).
 
 O que a placa faz, em ciclo:
-  1. conecta no Wi-Fi e abre uma conexao TCP com o servidor central;
-  2. testa cada alvo da lista (tcp / dns / http) e mede a latencia;
+  1. conecta no Wi-Fi e abre uma conexão TCP com o servidor central;
+  2. testa cada alvo da lista (tcp / dns / http) e mede a latência;
   3. mostra o estado: 1 LED da matriz 5x5 por alvo + LED RGB geral;
-  4. se um alvo cair (ok -> falha), toca o buzzer (botao A silencia);
+  4. se um alvo cair (ok -> falha), toca o buzzer (botão A silencia);
   5. envia cada resultado ao servidor, um JSON por linha;
   6. espera o intervalo ouvindo comandos do servidor (extra do bot):
      testar agora, mudar intervalo, adicionar/remover alvo, silenciar;
-  7. se a conexao cair, reconecta sozinha com espera crescente.
+  7. se a conexão cair, reconecta sozinha com espera crescente.
 
 Pinos da BitDogLab: matriz WS2812 GPIO7; LED RGB 13/11/12 (R/G/B);
-buzzer GPIO21; botao A GPIO5; OLED I2C SDA14/SCL15; joystick ADC 26/27.
+buzzer GPIO21; botão A GPIO5; OLED I2C SDA14/SCL15; joystick ADC 26/27.
 """
 
 import json
@@ -25,6 +25,8 @@ from machine import ADC, I2C, PWM, Pin
 import config
 
 # ------------------------------------------------------------------ hardware
+# Pinos da BitDogLab: matriz de LEDs no GPIO7, LED RGB nos 13/11/12,
+# buzzer no 21, botão A no 5, OLED nos 14/15 e joystick nos 26/27.
 matriz = neopixel.NeoPixel(Pin(7), 25)
 led_r = Pin(13, Pin.OUT)
 led_g = Pin(11, Pin.OUT)
@@ -45,7 +47,7 @@ try:  # OLED e extra: se falhar, o resto continua funcionando
 
     oled = SSD1306_I2C(128, 64, I2C(1, sda=Pin(14), scl=Pin(15), freq=400000))
 except Exception as erro:  # noqa: BLE001
-    print("OLED indisponivel:", erro)
+    print("OLED indisponível:", erro)
     oled = None
 
 alvos = list(config.ALVOS)
@@ -100,10 +102,10 @@ def testar_tcp(alvo):
     sock = socket.socket()
     sock.settimeout(config.TIMEOUT_S)
     try:
-        # getaddrinfo resolve o nome e devolve o endereco pronto p/ connect.
+        # getaddrinfo resolve o nome e devolve o endereço pronto p/ connect.
         endereco = socket.getaddrinfo(alvo["host"], alvo["porta"])[0][-1]
         sock.connect(endereco)
-        return True, time.ticks_diff(time.ticks_ms(), inicio), "conexao ok"
+        return True, time.ticks_diff(time.ticks_ms(), inicio), "conexão ok"
     except OSError as erro:
         return False, None, "tcp: %s" % erro
     finally:
@@ -113,7 +115,7 @@ def testar_tcp(alvo):
 def testar_dns(alvo):
     inicio = time.ticks_ms()
     try:
-        # So resolver o nome ja testa o DNS: se o servidor DNS cair,
+        # Só resolver o nome já testa o DNS: se o servidor DNS cair,
         # getaddrinfo levanta OSError.
         resposta = socket.getaddrinfo(alvo["host"], 53)
         ip = resposta[0][-1][0]
@@ -123,7 +125,7 @@ def testar_dns(alvo):
 
 
 def testar_http(alvo):
-    # GET manual, sem biblioteca: monta a requisicao e le a 1a linha.
+    # GET manual, sem biblioteca: monta a requisição e lê a 1ª linha.
     url = alvo["url"]
     sem_esquema = url.split("://", 1)[1]
     host_porta, _, caminho = sem_esquema.partition("/")
@@ -155,6 +157,7 @@ TESTADORES = {"tcp": testar_tcp, "dns": testar_dns, "http": testar_http}
 
 
 def rodar_testes():
+    # Testa um alvo de cada vez e monta a lista de resultados da rodada.
     resultados = []
     for alvo in alvos:
         ok, latencia, detalhe = TESTADORES[alvo["tipo"]](alvo)
@@ -171,7 +174,7 @@ def rodar_testes():
                 "detalhe": detalhe,
             }
         )
-        # Buzzer so na transicao ok -> falha, nao a cada rodada.
+        # Buzzer só quando cai (ok -> falha), não a cada rodada.
         if estado_anterior.get(alvo["nome"], True) and not ok:
             tocar_buzzer()
         estado_anterior[alvo["nome"]] = ok
@@ -189,11 +192,12 @@ def conectar_wifi():
             if wlan.isconnected():
                 break
             time.sleep_ms(200)
-    print("Wi-Fi:", wlan.ifconfig()[0] if wlan.isconnected() else "SEM CONEXAO")
+    print("Wi-Fi:", wlan.ifconfig()[0] if wlan.isconnected() else "SEM CONEXÃO")
     return wlan
 
 
 def conectar_servidor():
+    # Quem abre a conexão é a placa: ela se apresenta com o "ola" e o token.
     sock = socket.socket()
     sock.settimeout(10)
     endereco = socket.getaddrinfo(config.SERVIDOR, config.PORTA_SERVIDOR)[0][-1]
@@ -209,14 +213,14 @@ def conectar_servidor():
 
 
 def aplicar_comando(comando, args):
-    """Comandos remotos vindos do bot, entregues pela conexao TCP."""
+    """Comandos remotos vindos do bot, entregues pela conexão TCP."""
     global intervalo, silenciado, testar_agora
     if comando == "testar":
         testar_agora = True
         return True, "testando agora"
     if comando == "intervalo":
         intervalo = max(5, int(args.get("segundos", 30)))
-        return True, "intervalo agora e %d s" % intervalo
+        return True, "intervalo agora é %d s" % intervalo
     if comando == "silenciar":
         silenciado = True
         return True, "alarme silenciado"
@@ -238,16 +242,18 @@ def aplicar_comando(comando, args):
 
 
 def esperar_ouvindo(sock, segundos):
-    """Espera o intervalo, mas continua ouvindo comandos e o botao A."""
+    # Em vez de só dormir o intervalo inteiro, a placa acorda a cada
+    # 0,2 s para ver se chegou comando do servidor, se apertaram o
+    # botão A ou se mexeram no joystick. Assim ela responde na hora.
     global silenciado, selecionado
     fim = time.ticks_add(time.ticks_ms(), segundos * 1000)
     buffer = b""
     sock.settimeout(0.2)
     while time.ticks_diff(fim, time.ticks_ms()) > 0 and not testar_agora:
-        if botao_a.value() == 0:  # botao A silencia o alarme
+        if botao_a.value() == 0:  # botão A silencia o alarme
             silenciado = True
             buzzer.duty_u16(0)
-            print("alarme silenciado pelo botao A")
+            print("alarme silenciado pelo botão A")
             time.sleep_ms(300)
         # Joystick para os lados troca o alvo mostrado no OLED.
         eixo = joy_x.read_u16()
@@ -258,9 +264,9 @@ def esperar_ouvindo(sock, segundos):
         try:
             dados = sock.recv(1024)
         except OSError:
-            continue  # timeout curto: so volta a checar botao/joystick
+            continue  # timeout curto: só volta a checar botão/joystick
         if not dados:
-            raise OSError("servidor fechou a conexao")
+            raise OSError("servidor fechou a conexão")
         buffer += dados
         while b"\n" in buffer:
             linha, buffer = buffer.split(b"\n", 1)
@@ -301,11 +307,11 @@ def main():
                 testar_agora = False
                 esperar_ouvindo(sock, intervalo)
         except OSError as erro:
-            # Reconexao automatica com espera crescente (2, 4, 8... ate 30 s).
-            print("conexao caiu (%s); tentando de novo em %d s" % (erro, espera_reconexao))
+            # Reconexão automática com espera crescente (2, 4, 8... até 30 s).
+            print("conexão caiu (%s); tentando de novo em %d s" % (erro, espera_reconexao))
             led_r.value(1)
             led_g.value(0)
-            led_b.value(1)  # roxo = sem conexao com o servidor
+            led_b.value(1)  # roxo = sem conexão com o servidor
             time.sleep(espera_reconexao)
             espera_reconexao = min(espera_reconexao * 2, 30)
             conectar_wifi()

@@ -45,8 +45,8 @@ A placa fica no laboratório, então o teste real acontece lá. Este roteiro
 9. **Teste a queda:** derrube o `http.server` (Ctrl+C), veja LED vermelho,
    buzzer, alerta no Telegram e incidente no painel/API. Religue e veja
    o alerta de retorno. Botão A silencia o buzzer.
-10. **Grave o vídeo** seguindo `roteiro_video.md` enquanto
-    está tudo funcionando — não deixe para depois.
+10. **Grave o vídeo** enquanto estiver tudo funcionando —
+    não deixe para depois.
 
 ## Se algo der errado
 

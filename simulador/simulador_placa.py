@@ -2,7 +2,7 @@
 
 Fala exatamente o mesmo protocolo da placa: conecta no servidor TCP,
 manda o "ola" com token, testa os alvos e envia um JSON por linha.
-Serve como a "segunda conexao" na demonstracao do servidor concorrente.
+Serve como a "segunda conexão" na demonstração do servidor concorrente.
 
 Exemplo:
   python simulador/simulador_placa.py --sonda sim1 --intervalo 5
@@ -23,7 +23,7 @@ ALVOS_PADRAO = [
     {"nome": "api-netsonda", "tipo": "tcp", "host": "127.0.0.1", "porta": 8000},
 ]
 
-# Estado do simulador em variaveis simples (sem classe).
+# Estado do simulador em variáveis simples (sem classe).
 alvos = list(ALVOS_PADRAO)
 intervalo = 30
 sock = None
@@ -35,7 +35,7 @@ def testar_tcp(alvo, timeout):
     inicio = time.time()
     try:
         with socket.create_connection((alvo["host"], alvo["porta"]), timeout=timeout):
-            return True, (time.time() - inicio) * 1000, "conexao ok"
+            return True, (time.time() - inicio) * 1000, "conexão ok"
     except OSError as erro:
         return False, None, f"tcp: {erro}"
 
@@ -55,7 +55,7 @@ def testar_http(alvo, timeout):
         with urllib.request.urlopen(alvo["url"], timeout=timeout) as resposta:
             codigo = resposta.status
         return 200 <= codigo < 400, (time.time() - inicio) * 1000, f"HTTP {codigo}"
-    except Exception as erro:  # HTTPError tambem traz o codigo
+    except Exception as erro:  # HTTPError também traz o código
         codigo = getattr(erro, "code", None)
         if codigo:
             return False, (time.time() - inicio) * 1000, f"HTTP {codigo}"
@@ -114,7 +114,7 @@ def ouvir_comandos(arquivo):
             alvos = [a for a in alvos if a["nome"] != args.get("nome")]
             detalhe = f"alvo {args.get('nome')} removido"
         elif comando == "silenciar":
-            detalhe = "alarme silenciado (simulador nao tem buzzer)"
+            detalhe = "alarme silenciado (simulador não tem buzzer)"
         else:
             ok, detalhe = False, f"comando desconhecido: {comando}"
         print(f"[sim] comando {comando}: {detalhe}")
@@ -125,7 +125,7 @@ def ouvir_comandos(arquivo):
 
 
 def rodar(opcoes):
-    """Laco principal: testa os alvos, envia as medicoes, espera e repete."""
+    """Laço principal: testa os alvos, envia as medições, espera e repete."""
     global intervalo
     intervalo = opcoes["intervalo"]
     espera = 2
@@ -153,7 +153,7 @@ def rodar(opcoes):
 
 
 def ler_argumentos():
-    """Le as opcoes da linha de comando na mao, com sys.argv."""
+    """Lê as opções da linha de comando na mão, com sys.argv."""
     opcoes = {
         "sonda": "sim1", "token": "troque-esta-senha", "servidor": "127.0.0.1",
         "porta": 9000, "intervalo": 30, "timeout": 3.0,

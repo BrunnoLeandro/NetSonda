@@ -1,11 +1,11 @@
-"""Assistente de configuracao da placa real (roda no PC da dupla).
+"""Assistente de configuração da placa real (roda no PC da dupla).
 
 Pergunta Wi-Fi, IP do servidor e alvos no terminal e gera:
   - placa/config.py  (vai para a placa pelo Thonny; fora do Git)
   - .env             (token da sonda igual ao da placa; fora do Git)
 
-A senha do Wi-Fi e digitada com getpass (nao aparece na tela) e nunca
-sai deste computador. Nao mande senha nem token por chat/mensagem.
+A senha do Wi-Fi e digitada com getpass (não aparece na tela) e nunca
+sai deste computador. Não mande senha nem token por chat/mensagem.
 
 Uso: python ferramentas/configurar_placa.py
 """
@@ -21,7 +21,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def ip_local_sugerido():
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.connect(("8.8.8.8", 80))  # so escolhe a interface; nada e enviado
+        sock.connect(("8.8.8.8", 80))  # só escolhe a interface; nada e enviado
         ip = sock.getsockname()[0]
         sock.close()
         return ip
@@ -35,9 +35,9 @@ def perguntar(rotulo, padrao=""):
 
 
 def main():
-    print("=== Configuracao da BitDogLab (NetSonda) ===\n")
+    print("=== Configuração da BitDogLab (NetSonda) ===\n")
     ssid = perguntar("Nome da rede Wi-Fi (2,4 GHz) que a placa vai usar")
-    senha = getpass.getpass("Senha do Wi-Fi (nao aparece na tela): ")
+    senha = getpass.getpass("Senha do Wi-Fi (não aparece na tela): ")
     servidor = perguntar("IP do PC que roda o servidor central", ip_local_sugerido())
     sonda = perguntar("Nome desta sonda", "lab1")
     intervalo = perguntar("Intervalo entre testes, em segundos", "30")
@@ -93,9 +93,9 @@ MAPA_LEDS = [
         arquivo.write("\n".join(linhas) + "\n")
 
     print("\nPronto! Gerados placa/config.py e .env (ambos fora do Git).")
-    print("Proximos passos:")
+    print("Próximos passos:")
     print("  1. No PC:  python servidor/servidor.py")
-    print("  2. No PC:  python -m http.server 8080   (servico de teste)")
+    print("  2. No PC:  python -m http.server 8080   (serviço de teste)")
     print("  3. No Thonny, envie para a placa: placa/main.py,")
     print("     placa/config.py e placa/ssd1306.py")
     print("  4. Reinicie a placa e confira o painel em "

@@ -1,19 +1,19 @@
-"""Servidor central do NetSonda (somente biblioteca padrao do Python).
+"""Servidor central do NetSonda (somente biblioteca padrão do Python).
 
 Dois servidores rodando ao mesmo tempo, cada um na sua thread:
 
-1. TCP (porta 9000): recebe as sondas/placas. Uma thread por conexao,
-   por isso duas ou mais placas sao atendidas ao mesmo tempo.
+1. TCP (porta 9000): recebe as sondas/placas. Uma thread por conexão,
+   por isso duas ou mais placas são atendidas ao mesmo tempo.
 2. HTTP (porta 8000): API REST + painel web.
    O painel consulta a API a cada 3 segundos para se atualizar.
 
-A API usa o http.server da biblioteca padrao, sem Flask, para rodar em
-qualquer PC do laboratorio sem precisar instalar dependencia.
+A API usa o http.server da biblioteca padrão, sem Flask, para rodar em
+qualquer PC do laboratório sem precisar instalar dependência.
 
 Protocolo placa <-> servidor: uma mensagem JSON por linha (ver README).
-A placa abre a conexao, entao funciona atras de NAT, sem IP publico.
+A placa abre a conexão, então funciona atrás de NAT, sem IP público.
 
-Configuracao por variaveis de ambiente ou arquivo .env na raiz do projeto:
+Configuração por variáveis de ambiente ou arquivo .env na raiz do projeto:
   SONDAS_TOKENS=lab1:token-da-placa,sim1:token-do-simulador
   PORTA_TCP=9000  PORTA_HTTP=8000  BANCO=netsonda.db
 """
@@ -59,8 +59,8 @@ def tokens_das_sondas():
             tokens[nome.strip()] = token.strip()
     if not tokens:
         print(
-            "[SERVIDOR] AVISO: SONDAS_TOKENS nao definido; usando tokens de desenvolvimento "
-            "lab1/lab2/sim1. Defina tokens proprios no .env antes da apresentacao."
+            "[SERVIDOR] AVISO: SONDAS_TOKENS não definido; usando tokens de desenvolvimento "
+            "lab1/lab2/sim1. Defina tokens próprios no .env antes da apresentação."
         )
         tokens = {"lab1": "troque-esta-senha", "lab2": "troque-esta-senha",
                   "sim1": "troque-esta-senha"}
@@ -70,11 +70,12 @@ def tokens_das_sondas():
 TOKENS = tokens_das_sondas()
 banco.abrir(CAMINHO_BANCO)
 
-# Conexoes TCP vivas: nome da sonda -> socket. E por aqui que os comandos
-# do bot (que chegam pela API REST) sao entregues a placa.
+# Conexões TCP vivas: nome da sonda -> socket. É por aqui que os comandos
+# do bot (que chegam pela API REST) são entregues à placa, pela conexão
+# que a própria placa abriu. Por isso funciona atrás de NAT.
 conexoes = {}
 conexoes_lock = threading.Lock()
-# Sondas ja avisadas de "sem contato", para nao repetir o alerta.
+# Sondas já avisadas de "sem contato", para não repetir o alerta.
 sem_contato_avisado = set()
 
 
@@ -93,7 +94,7 @@ def atender_sonda(sock, endereco):
             if not dados:
                 break
             buffer += dados
-            # Protocolo em linhas: so processa quando a linha esta completa.
+            # Protocolo em linhas: só processa quando a linha está completa.
             while b"\n" in buffer:
                 linha, buffer = buffer.split(b"\n", 1)
                 if not linha.strip():
@@ -101,10 +102,10 @@ def atender_sonda(sock, endereco):
                 try:
                     mensagem = json.loads(linha.decode("utf-8"))
                 except (ValueError, UnicodeDecodeError):
-                    enviar_json(sock, {"mensagem": "erro", "detalhe": "JSON invalido"})
+                    enviar_json(sock, {"mensagem": "erro", "detalhe": "JSON inválido"})
                     continue
                 sonda = tratar_mensagem(sock, sonda, mensagem)
-                if sonda is False:  # autenticacao recusada: encerra
+                if sonda is False:  # autenticação recusada: encerra
                     return
     except (OSError, socket.timeout):
         pass
@@ -134,7 +135,7 @@ def tratar_mensagem(sock, sonda, mensagem):
         esperado = TOKENS.get(nome)
         if esperado is None or token != esperado:
             print(f"[SERVIDOR] token recusado para a sonda '{nome}'")
-            enviar_json(sock, {"mensagem": "erro", "detalhe": "token invalido"})
+            enviar_json(sock, {"mensagem": "erro", "detalhe": "token inválido"})
             return False
         banco.registrar_sonda(nome)
         with conexoes_lock:
@@ -174,7 +175,8 @@ def servidor_tcp():
     print(f"[SERVIDOR] aguardando sondas na porta {PORTA_TCP}")
     while True:
         sock, endereco = escuta.accept()
-        # Uma thread por sonda: e isso que torna o servidor concorrente.
+        # Uma thread por sonda: é isso que torna o servidor concorrente,
+        # ou seja, ele atende várias placas ao mesmo tempo.
         threading.Thread(
             target=atender_sonda, args=(sock, endereco), daemon=True
         ).start()
@@ -197,18 +199,22 @@ def vigia_de_sondas():
 
 
 def enviar_comando_para_sonda(sonda, comando, argumentos):
+    # O comando do bot não vai direto para a placa: a API recebe,
+    # e o servidor entrega aqui, na conexão TCP que já está aberta.
     with conexoes_lock:
         sock = conexoes.get(sonda)
     if sock is None:
-        return False, f"sonda {sonda} nao esta conectada"
+        return False, f"sonda {sonda} não está conectada"
     try:
         enviar_json(sock, {"mensagem": "comando", "comando": comando, "args": argumentos})
-        return True, "comando entregue a placa"
+        return True, "comando entregue à placa"
     except OSError as erro:
         return False, f"falha ao enviar: {erro}"
 
 
 # ------------------------------------------------------------------ painel
+# O painel é uma página simples: o JavaScript pede /api/status a cada
+# 3 segundos e redesenha a tabela. Sem biblioteca, só o navegador.
 PAINEL_HTML = """<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>NetSonda — painel</title>
@@ -245,7 +251,7 @@ setInterval(atualizar, 3000);
 
 # ----------------------------------------------------------------- HTTP/API
 class ManipuladorHTTP(BaseHTTPRequestHandler):
-    def log_message(self, formato, *args):  # silencia o log padrao
+    def log_message(self, formato, *args):  # silencia o log padrão
         pass
 
     def responder_json(self, objeto, codigo=200):
@@ -257,6 +263,7 @@ class ManipuladorHTTP(BaseHTTPRequestHandler):
         self.wfile.write(corpo)
 
     def do_GET(self):
+        # Cada rota da API só lê do banco e devolve JSON.
         rota = urlparse(self.path)
         parametros = parse_qs(rota.query)
         if rota.path == "/":
@@ -283,19 +290,20 @@ class ManipuladorHTTP(BaseHTTPRequestHandler):
             desde = int(parametros.get("desde", ["0"])[0])
             self.responder_json(banco.eventos_desde(desde))
         else:
-            self.responder_json({"erro": "rota nao encontrada"}, 404)
+            self.responder_json({"erro": "rota não encontrada"}, 404)
 
     def do_POST(self):
+        # POST é o bot mandando comando ou registro para o servidor.
         rota = urlparse(self.path)
         tamanho = int(self.headers.get("Content-Length", 0))
         corpo = self.rfile.read(tamanho) if tamanho else b""
         try:
             dados = json.loads(corpo.decode("utf-8") or "{}")
         except ValueError:
-            return self.responder_json({"erro": "JSON invalido"}, 400)
+            return self.responder_json({"erro": "JSON inválido"}, 400)
 
         if rota.path == "/api/comandos":
-            # O bot pede aqui; o servidor entrega a placa pela conexao TCP.
+            # O bot pede aqui; o servidor entrega a placa pela conexão TCP.
             sonda = str(dados.get("sonda", ""))
             comando = str(dados.get("comando", ""))
             argumentos = dados.get("args", {})
@@ -312,14 +320,14 @@ class ManipuladorHTTP(BaseHTTPRequestHandler):
             )
         if rota.path == "/api/bot/registro":
             # Auditoria: todo comando do bot fica gravado, inclusive os
-            # de usuarios nao autorizados (que o bot ignora).
+            # de usuários não autorizados (que o bot ignora).
             banco.registrar_comando(
                 dados.get("usuario"), dados.get("chat_id"),
                 str(dados.get("comando", "")), dados.get("args", {}),
                 "autorizado" if dados.get("autorizado") else "negado",
             )
             return self.responder_json({"ok": True})
-        return self.responder_json({"erro": "rota nao encontrada"}, 404)
+        return self.responder_json({"erro": "rota não encontrada"}, 404)
 
 
 

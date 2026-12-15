@@ -2,13 +2,13 @@
 
 Regras do enunciado seguidas aqui:
 - o bot e apenas um cliente da API REST: nao fala com a placa nem com o banco;
-- so chat_id autorizados (variavel CHAT_IDS_AUTORIZADOS) podem usar;
-  mensagens de outros sao ignoradas e registradas;
-- todo comando fica gravado no banco (via API) com usuario e horario;
-- so conexoes de saida: long polling no Telegram. Por isso funciona
-  dentro da rede do campus, sem IP publico nem regra de firewall.
+- só chat_id autorizados (variável CHAT_IDS_AUTORIZADOS) podem usar;
+  mensagens de outros são ignoradas e registradas;
+- todo comando fica gravado no banco (via API) com usuário e horário;
+- só conexões de saída: ele pergunta ao Telegram de tempos em tempos (long polling). Por isso funciona
+  dentro da rede do campus, sem IP público nem regra de firewall.
 
-Variaveis de ambiente (ou .env na raiz):
+Variáveis de ambiente (ou .env na raiz):
   TELEGRAM_TOKEN=123456:ABC...        (do @BotFather, fora do repositorio)
   CHAT_IDS_AUTORIZADOS=111111,222222  (chat_id dos integrantes)
   API_NETSONDA=http://127.0.0.1:8000
@@ -88,15 +88,16 @@ def registrar(usuario, chat_id, comando, autorizado):
             {"usuario": usuario, "chat_id": chat_id,
              "comando": comando, "autorizado": autorizado},
         )
-    except Exception as erro:  # noqa: BLE001 - auditoria nao pode derrubar o bot
+    except Exception as erro:  # noqa: BLE001 - auditoria não pode derrubar o bot
         print("[bot] falha ao registrar comando:", erro)
 
 
 # --------------------------------------------------------------- comandos
 def cmd_status():
+    # /status: mostra se cada alvo está no ar ou fora do ar.
     alvos = api_get("/api/status")["alvos"]
     if not alvos:
-        return "Nenhum alvo ainda. A placa ja conectou?"
+        return "Nenhum alvo ainda. A placa já conectou?"
     linhas = ["📡 Estado dos alvos:"]
     for a in alvos:
         icone = "⚪" if a["ok"] is None else ("🟢" if a["ok"] else "🔴")
@@ -106,6 +107,7 @@ def cmd_status():
 
 
 def cmd_historico(alvo=None):
+    # /historico: últimas quedas registradas no banco.
     rota = "/api/incidentes?limite=10" + (f"&alvo={urllib.parse.quote(alvo)}" if alvo else "")
     incidentes = api_get(rota)["incidentes"]
     if not incidentes:
@@ -123,6 +125,7 @@ def cmd_historico(alvo=None):
 
 
 def cmd_disponibilidade(dias=7):
+    # /disponibilidade: percentual de tempo no ar de cada alvo.
     dados = api_get(f"/api/disponibilidade?dias={dias}")["alvos"]
     linhas = [f"📊 Disponibilidade ({dias} dia(s)):"]
     for a in dados:
@@ -146,6 +149,7 @@ def cmd_sondas():
 
 
 def comando_para_placa(usuario, chat_id, sonda, comando, args):
+    # Manda o comando para a API, que entrega para a placa pelo servidor.
     resultado = api_post(
         "/api/comandos",
         {"sonda": sonda, "comando": comando, "args": args,
@@ -155,6 +159,8 @@ def comando_para_placa(usuario, chat_id, sonda, comando, args):
 
 
 def tratar_comando(usuario, chat_id, texto):
+    # Cada comando do Telegram vira uma chamada na API do servidor.
+    # O bot nunca fala direto com a placa nem com o banco.
     partes = texto.strip().split()
     if not partes:
         return None
@@ -186,7 +192,7 @@ def tratar_comando(usuario, chat_id, texto):
             usuario, chat_id, args[1], "alvo_del", {"nome": args[2]}
         )
     return (
-        "Comandos: /status /historico [alvo] /disponibilidade [dias] /sondas\n"
+        "Comandos: /status /histórico [alvo] /disponibilidade [dias] /sondas\n"
         "Extras: /testar <sonda> /intervalo <sonda> <seg> /silenciar <sonda>\n"
         "/alvo add <sonda> <nome> <tcp|dns|http> <host> [porta]\n"
         "/alvo del <sonda> <nome>"
@@ -195,7 +201,9 @@ def tratar_comando(usuario, chat_id, texto):
 
 # ----------------------------------------------------------------- alertas
 def vigiar_eventos():
-    """Consulta a API atras de quedas/retornos e avisa sem ninguem pedir."""
+    # Fica perguntando à API se caiu ou voltou algum alvo. Quando tem
+    # evento novo, manda o alerta para todo mundo que está autorizado.
+    # Começa do último evento para não repetir alertas antigos.
     ultimo_id = api_get("/api/eventos?desde=0")["ultimo_id"]
     while True:
         try:
@@ -215,7 +223,7 @@ def main():
             "Defina TELEGRAM_TOKEN e CHAT_IDS_AUTORIZADOS no .env (ver exemplo.env)."
         )
     threading.Thread(target=vigiar_eventos, daemon=True).start()
-    print("[bot] rodando (long polling; so conexoes de saida)")
+    print("[bot] rodando (perguntando ao Telegram de tempos em tempos; só conexões de saída)")
     offset = None
     while True:
         try:

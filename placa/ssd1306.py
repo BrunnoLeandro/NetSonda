@@ -1,6 +1,6 @@
-"""Driver minimo do display OLED SSD1306 (I2C) da BitDogLab.
+"""Controlador mínimo (driver) do display OLED SSD1306 (I2C) da BitDogLab.
 
-Segue a sequencia de inicializacao do datasheet do SSD1306. Usa o
+Segue a sequência de inicialização do datasheet do SSD1306. Usa o
 framebuf do MicroPython para desenhar texto e formas.
 """
 
@@ -33,10 +33,10 @@ class SSD1306_I2C(framebuf.FrameBuffer):
             0xDA, 0x12,  # pinos COM
             0xD5, 0x80,  # clock
             0xD9, 0xF1,  # pre-carga
-            0xDB, 0x30,  # nivel VCOMH
+            0xDB, 0x30,  # nível VCOMH
             0x81, 0xFF,  # contraste
-            0xA4,        # mostra o conteudo da RAM
-            0xA6,        # normal (nao invertido)
+            0xA4,        # mostra o conteúdo da RAM
+            0xA6,        # normal (não invertido)
             0x8D, 0x14,  # charge pump ligado
             0xAF,        # display ligado
         ):

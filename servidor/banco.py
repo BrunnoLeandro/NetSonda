@@ -1,11 +1,11 @@
 """Banco SQLite do NetSonda.
 
-Tabelas exigidas pelo enunciado: sondas, alvos, medicoes e incidentes.
+Tabelas exigidas pelo enunciado: sondas, alvos, medições e incidentes.
 Tabelas de apoio: eventos (alertas para o bot) e comandos (auditoria do bot).
 
-Sao funcoes soltas, do jeito que vimos na disciplina: uma conexao global
+São funções soltas, do jeito que vimos na disciplina: uma conexão global
 e uma trava (Lock). A trava e importante porque o servidor TCP atende
-varias sondas em threads diferentes: sem ela, duas medicoes simultaneas
+várias sondas em threads diferentes: sem ela, duas medições simultâneas
 poderiam abrir dois incidentes para a mesma queda.
 """
 
@@ -14,13 +14,13 @@ import sqlite3
 import threading
 import time
 
-# Conexao unica com o banco, aberta por abrir() quando o servidor sobe.
+# Conexão única com o banco, aberta por abrir() quando o servidor sobe.
 conexao = None
 trava = threading.Lock()
 
 
 def abrir(caminho="netsonda.db"):
-    """Abre o banco (cria o arquivo se nao existir) e cria as tabelas."""
+    """Abre o banco (cria o arquivo se não existir) e cria as tabelas."""
     global conexao
     conexao = sqlite3.connect(caminho, check_same_thread=False)
     conexao.row_factory = sqlite3.Row
@@ -146,9 +146,9 @@ def listar_sondas():
         for l in linhas
     ]
 
-# -------------------------------------------------------------- medicoes
+# -------------------------------------------------------------- medições
 def registrar_medicao(sonda_nome, medicao):
-    """Grava uma medicao e abre/fecha incidente se houve mudanca de estado.
+    """Grava uma medição e abre/fecha incidente se houve mudança de estado.
 
     Retorna um evento (dict) quando um alvo cai ou volta, ou None.
     """
@@ -209,8 +209,8 @@ def registrar_medicao(sonda_nome, medicao):
 
         evento = None
         if not ok and aberto is None:
-            # Transicao ok -> falha (ou primeira medicao ja falhando):
-            # abre o incidente. E aqui que a queda nasce no banco.
+            # Caiu agora (antes estava ok, ou já começou falhando):
+            # abre o incidente, que é o registro da queda no banco.
             conexao.execute(
                 "INSERT INTO incidentes (alvo_id, inicio, motivo) VALUES (?, ?, ?)",
                 (alvo_id, ts, str(medicao.get("detalhe", "falha"))[:300]),
@@ -222,7 +222,7 @@ def registrar_medicao(sonda_nome, medicao):
             )
             evento = gravar_evento("queda", sonda_nome, nome_alvo, texto, ts)
         elif ok and aberto is not None:
-            # Transicao falha -> ok: fecha o incidente e calcula a duracao.
+            # Voltou agora: fecha o incidente e guarda quanto tempo ficou fora.
             duracao = ts - aberto["inicio"]
             conexao.execute(
                 "UPDATE incidentes SET fim = ?, duracao_s = ? WHERE id = ?",
@@ -258,6 +258,7 @@ def registrar_evento(tipo, sonda, alvo, texto):
         return gravar_evento(tipo, sonda, alvo, texto)
 
 def eventos_desde(desde_id):
+    # O bot pergunta de tempos em tempos: "tem evento novo depois deste id?"
     with trava:
         linhas = conexao.execute(
             "SELECT * FROM eventos WHERE id > ? ORDER BY id LIMIT 100",
@@ -283,7 +284,8 @@ def eventos_desde(desde_id):
 
 # ----------------------------------------------------------------- API
 def status():
-    """Estado atual: ultima medicao de cada alvo ativo."""
+    # Para cada alvo, pega só a medição mais recente: é o estado atual.
+    """Estado atual: última medição de cada alvo ativo."""
     with trava:
         linhas = conexao.execute(
             """
@@ -349,12 +351,14 @@ def incidentes(limite=50, alvo=None):
     ]
 
 def disponibilidade(dias=1):
-    """Percentual de tempo no ar por alvo nos ultimos N dias.
+    # Exemplo: janela de 100 min observados e 5 min fora do ar
+    # dá 100 * (1 - 5/100) = 95% de disponibilidade.
+    """Percentual de tempo no ar por alvo nos últimos N dias.
 
-    Metodo: janela observada = da primeira medicao dentro do periodo
-    ate agora. Tempo fora = soma das partes dos incidentes que caem
+    Método: janela observada = da primeira medição dentro do período
+    até agora. Tempo fora = soma das partes dos incidentes que caem
     dentro da janela. Disponibilidade = 100 * (1 - fora / janela).
-    Tambem devolve a taxa de sucesso das medicoes, para conferencia.
+    Também devolve a taxa de sucesso das medições, para conferência.
     """
     fim_janela = agora()
     inicio_periodo = fim_janela - float(dias) * 86400
@@ -381,7 +385,7 @@ def disponibilidade(dias=1):
                         "alvo": alvo["alvo"],
                         "disponibilidade_pct": None,
                         "medicoes": 0,
-                        "observacao": "sem medicoes no periodo",
+                        "observacao": "sem medições no período",
                     }
                 )
                 continue
